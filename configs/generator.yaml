@@ -1,0 +1,32 @@
+
+seed: 42
+currency: MAD
+
+historical:
+  start_date: "2024-01-01"
+  end_date: "2025-12-31"
+
+volumes:
+  customers: 1000
+  products: 200
+  opportunities: 5000
+
+crm:
+  win_rate: 0.60
+  loss_rate: 0.25
+  open_rate: 0.15
+
+erp:
+  direct_order_rate: 0.05
+  partial_delivery_rate: 0.25
+  late_delivery_rate: 0.15
+  undelivered_rate: 0.10
+  unbilled_rate: 0.05
+  min_order_lines: 1
+  max_order_lines: 5
+
+sap:
+  payment_on_time_rate: 0.55
+  payment_late_rate: 0.20
+  partial_payment_rate: 0.15
+  unpaid_rate: 0.10
