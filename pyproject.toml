@@ -3,8 +3,10 @@ name = "databricks-order-to-cash"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "databricks-sdk>=0.172.0",
     "faker>=40.69.0",
     "psycopg[binary]>=3.3.9",
+    "pyarrow>=26.0.1",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
 ]

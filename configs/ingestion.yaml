@@ -1,0 +1,77 @@
+
+source:
+  type: postgresql
+
+landing:
+  local_path: data/landing
+  volume_path: /Volumes/order_to_cash/landing/raw_files
+
+bronze:
+  catalog: order_to_cash
+  schema: bronze
+
+tables:
+  - schema: crm
+    table: accounts
+    primary_key: account_id
+    watermark: updated_at
+
+  - schema: crm
+    table: opportunities
+    primary_key: opportunity_id
+    watermark: updated_at
+
+  - schema: erp
+    table: customers
+    primary_key: customer_id
+    watermark: updated_at
+
+  - schema: erp
+    table: products
+    primary_key: product_id
+    watermark: updated_at
+
+  - schema: erp
+    table: sales_orders
+    primary_key: order_id
+    watermark: updated_at
+
+  - schema: erp
+    table: sales_order_lines
+    primary_key: order_line_id
+    watermark: updated_at
+
+  - schema: erp
+    table: deliveries
+    primary_key: delivery_id
+    watermark: updated_at
+
+  - schema: erp
+    table: delivery_lines
+    primary_key: delivery_line_id
+    watermark: updated_at
+
+  - schema: sap
+    table: customers
+    primary_key: customer_id
+    watermark: updated_at
+
+  - schema: sap
+    table: invoices
+    primary_key: invoice_id
+    watermark: updated_at
+
+  - schema: sap
+    table: invoice_lines
+    primary_key: invoice_line_id
+    watermark: updated_at
+
+  - schema: sap
+    table: payments
+    primary_key: payment_id
+    watermark: updated_at
+
+  - schema: sap
+    table: payment_allocations
+    primary_key: allocation_id
+    watermark: updated_at
