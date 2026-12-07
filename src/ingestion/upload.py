@@ -27,9 +27,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def upload_batch(batch_id):
+def upload_batch(batch_id, load_type="full"):
 
-    batch_dir = LOCAL_PATH / "full" / batch_id
+    batch_dir = LOCAL_PATH / load_type / batch_id
     manifest_path = batch_dir / "manifest.json"
 
     with open(manifest_path) as file:
@@ -54,7 +54,7 @@ def upload_batch(batch_id):
 
     client = WorkspaceClient()
 
-    remote_dir = f"{VOLUME_PATH}/full/{batch_id}"
+    remote_dir = f"{VOLUME_PATH}/{load_type}/{batch_id}"
 
     client.files.create_directory(remote_dir)
 
@@ -105,10 +105,15 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--batch-id", required=True)
+    parser.add_argument(
+        "--load-type",
+        choices=["full", "incremental"],
+        default="full",
+    )
 
     args = parser.parse_args()
 
-    upload_batch(args.batch_id)
+    upload_batch(args.batch_id, args.load_type)
 
 
 if __name__ == "__main__":
