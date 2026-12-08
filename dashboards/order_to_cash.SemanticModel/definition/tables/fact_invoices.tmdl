@@ -1,0 +1,181 @@
+table fact_invoices
+	lineageTag: 481dffbb-2178-4957-8ea2-75c00a860a2b
+
+	column invoice_id
+		dataType: string
+		lineageTag: 4119ecda-b8c4-4041-a393-ede4fa49e37b
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column erp_order_id
+		dataType: string
+		lineageTag: d6f0b566-8f28-4277-a300-a3986b2fcd98
+		summarizeBy: none
+		sourceColumn: erp_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: 5e6ae5f0-e7b4-4aa0-97bd-14a8d7ecaca2
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7b4e82e8-b21c-44e0-a716-8243f47424b7
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column due_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c28cb5a7-48f8-4361-9525-e440efa73775
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column currency
+		dataType: string
+		lineageTag: 64ac986b-9578-4a8e-8e93-fe5194debd32
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 32ffbbd6-8774-40a5-8cbc-83a51b9c7e16
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_amount
+		dataType: double
+		lineageTag: fe768c61-821d-47d7-8a3f-6e6593bede52
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column paid_amount
+		dataType: double
+		lineageTag: dd36d6e4-bf77-48ca-b609-85bf917152a3
+		summarizeBy: sum
+		sourceColumn: paid_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outstanding_amount
+		dataType: double
+		lineageTag: acd5949c-e8cd-4f06-951d-5828de7a6876
+		summarizeBy: sum
+		sourceColumn: outstanding_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_allocation_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f52530fe-75de-4d82-b345-8fb824b53393
+		summarizeBy: none
+		sourceColumn: last_allocation_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column receivable_status
+		dataType: string
+		lineageTag: 0e79a701-eb7b-4ced-a7b1-97fe67c412b1
+		summarizeBy: none
+		sourceColumn: receivable_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_overdue
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3cffeec8-9f7d-4aca-ac93-f6d3ad461668
+		summarizeBy: none
+		sourceColumn: is_overdue
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_settlement
+		dataType: int64
+		formatString: 0
+		lineageTag: d2c02c9b-9bfc-4ed2-8f12-43bcf4c28203
+		summarizeBy: sum
+		sourceColumn: days_to_settlement
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 3b2a065a-5a92-41fc-951c-939b248da15f
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20781146-e00c-4ec8-830f-f100259877d6
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column due_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7ce5c146-9a3e-49df-84ab-30e2f7b8dddd
+		summarizeBy: sum
+		sourceColumn: due_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 0d7f9fdb-48e4-4cce-a003-a9d6f5550d86
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_invoices = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_invoices", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

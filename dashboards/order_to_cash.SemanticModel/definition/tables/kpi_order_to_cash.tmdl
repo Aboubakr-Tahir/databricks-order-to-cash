@@ -1,0 +1,163 @@
+table kpi_order_to_cash
+	lineageTag: f4a971dd-0408-416a-8e38-777d9a09f029
+
+	column order_id
+		dataType: string
+		lineageTag: 6da6eb1b-041d-43db-b381-df5ccb73cf1d
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: 6633d3ef-92e2-4b19-b58f-49b13a25000e
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 494a5023-2429-4cc4-940b-a311b88ee093
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: double
+		lineageTag: 936fd5de-32a0-4de0-96b1-b07eaadf6cbd
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ordered_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 348303b7-29b2-4c81-a5ed-f6985dc6532a
+		summarizeBy: sum
+		sourceColumn: ordered_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 58a244ab-4183-4b96-bdad-9f7b4c41bfc0
+		summarizeBy: sum
+		sourceColumn: delivered_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoiced_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 609fd122-0f61-4ce8-94ef-2ddc588e4b72
+		summarizeBy: sum
+		sourceColumn: invoiced_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5fe88301-061e-45b7-b330-76f22401c86c
+		summarizeBy: sum
+		sourceColumn: invoice_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoiced
+		dataType: double
+		lineageTag: 41b27dd0-5045-4252-b217-ee13a36930c6
+		summarizeBy: sum
+		sourceColumn: invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collected
+		dataType: double
+		lineageTag: 727344d1-7a63-48d9-958d-3aaecd4719fe
+		summarizeBy: sum
+		sourceColumn: collected
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outstanding
+		dataType: double
+		lineageTag: a54b7d8c-8f6d-4012-b7e9-97f9ace78276
+		summarizeBy: sum
+		sourceColumn: outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 932009e8-0113-4ad4-817f-81b6dbd82386
+		summarizeBy: none
+		sourceColumn: last_delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_invoice_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e6402236-6a7f-41a2-8eba-b28bfb25e7c8
+		summarizeBy: none
+		sourceColumn: last_invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_payment_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cbcc2b4d-c3bf-48ad-93f6-b8207779c3d1
+		summarizeBy: none
+		sourceColumn: last_payment_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_to_cash_days
+		dataType: int64
+		formatString: 0
+		lineageTag: a84d3b13-e06a-482a-871c-227416721c5e
+		summarizeBy: sum
+		sourceColumn: order_to_cash_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifecycle_status
+		dataType: string
+		lineageTag: c21d8af3-2724-4f62-b31e-18d0095eeedc
+		summarizeBy: none
+		sourceColumn: lifecycle_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition kpi_order_to_cash = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_order_to_cash", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

@@ -1,0 +1,73 @@
+relationship a78bb5b9-8de8-43bd-8a55-6e657308ddbd
+	fromColumn: fact_sales_order_lines.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship 0954c06c-cb98-4b09-a6ec-656272a2916b
+	fromColumn: fact_sales_order_lines.date_key
+	toColumn: dim_date.date_key
+
+relationship b30dc8be-f569-481f-b86a-4c5990ae9c96
+	fromColumn: fact_deliveries.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship 68a1e88f-3535-45b4-8b73-17fc6286e825
+	fromColumn: fact_deliveries.date_key
+	toColumn: dim_date.date_key
+
+relationship ffb7feec-d188-4605-97ed-d42610344317
+	fromColumn: fact_invoices.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship d29d2331-02a8-47fe-9852-b22dfbcb6318
+	fromColumn: fact_invoices.date_key
+	toColumn: dim_date.date_key
+
+relationship 6fd1ac38-da06-40c6-bf73-c2c018b09810
+	fromColumn: fact_invoice_lines.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship 53296127-266f-43ba-b633-15c015cf3c53
+	fromColumn: fact_invoice_lines.date_key
+	toColumn: dim_date.date_key
+
+relationship 832d2b29-81b4-47a8-aed5-98dcbb39225f
+	fromColumn: fact_payments.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship e649f117-19e2-4b8a-8bf6-5a9269919a3d
+	fromColumn: fact_payments.date_key
+	toColumn: dim_date.date_key
+
+relationship 349e3f03-5baf-4a52-9a5d-54103a6297cf
+	fromColumn: fact_payment_allocations.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship cbf07fed-71c1-4800-9ca2-c41f3d87549f
+	fromColumn: fact_payment_allocations.date_key
+	toColumn: dim_date.date_key
+
+relationship cd898c4f-2f04-49ab-902a-e4bb7a1a48cd
+	fromColumn: fact_opportunities.customer_key
+	toColumn: dim_customer.surrogate_key
+
+relationship 25c613b7-4199-4093-805d-687875cf6c24
+	fromColumn: fact_opportunities.date_key
+	toColumn: dim_date.date_key
+
+relationship d6c48248-4b06-47ef-b6df-f21d5ff29ff3
+	fromColumn: fact_sales_order_lines.product_key
+	toColumn: dim_product.surrogate_key
+
+relationship 8429ef0d-f102-4526-899f-1119db316456
+	fromColumn: fact_deliveries.product_key
+	toColumn: dim_product.surrogate_key
+
+relationship 5f2a7536-eec5-46e7-82b4-185e5754d26d
+	fromColumn: fact_invoice_lines.product_key
+	toColumn: dim_product.surrogate_key
+
+relationship 56869cff-2f3f-4455-8d8b-7839f71cc46e
+	isActive: false
+	fromColumn: fact_invoices.due_date_key
+	toColumn: dim_date.date_key
+

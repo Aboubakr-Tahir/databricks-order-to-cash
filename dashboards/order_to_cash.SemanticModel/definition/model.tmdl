@@ -1,0 +1,34 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_customer","dim_date","dim_product","fact_deliveries","fact_invoice_lines","fact_invoices","fact_opportunities","fact_payment_allocations","fact_payments","fact_sales_order_lines","kpi_customer_performance","kpi_executive","kpi_monthly_performance","kpi_order_to_cash","kpi_product_performance","kpi_receivables_aging"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_customer
+ref table dim_date
+ref table dim_product
+ref table fact_deliveries
+ref table fact_invoice_lines
+ref table fact_invoices
+ref table fact_opportunities
+ref table fact_payment_allocations
+ref table fact_payments
+ref table fact_sales_order_lines
+ref table kpi_customer_performance
+ref table kpi_executive
+ref table kpi_monthly_performance
+ref table kpi_order_to_cash
+ref table kpi_product_performance
+ref table kpi_receivables_aging
+
+ref cultureInfo en-US
+

@@ -1,0 +1,132 @@
+table kpi_product_performance
+	lineageTag: f3aeedb8-4bc2-47a4-aafb-7c84b5604437
+
+	column product_id
+		dataType: string
+		lineageTag: e6be7b54-8566-4cd4-af6f-5aee1608c063
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 0c77cd5a-ed6d-4ed6-abb3-738c3d9e930f
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: b8dbeb49-ea5d-4219-a016-a76e09a40017
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 42fd9ad0-85d2-4d21-9043-5b6e445eaafd
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: cc5e5ba0-a474-490b-8d57-261633f2b413
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_list_price
+		dataType: double
+		lineageTag: 80da31d2-7ecf-4358-aa6c-9d96462a3cea
+		summarizeBy: sum
+		sourceColumn: current_list_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantity_ordered
+		dataType: int64
+		formatString: 0
+		lineageTag: 7034aa50-30ed-4771-97a9-a5c98d878ef6
+		summarizeBy: sum
+		sourceColumn: quantity_ordered
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: double
+		lineageTag: b9f52c19-b340-4dea-82fc-ccda089d27cb
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estimated_cost
+		dataType: double
+		lineageTag: 52cd71d1-d4f3-400a-b45a-387cce17310e
+		summarizeBy: sum
+		sourceColumn: estimated_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin
+		dataType: double
+		lineageTag: 01a53ae4-0c77-4c6b-80ed-9cd24a2c9a4e
+		summarizeBy: sum
+		sourceColumn: gross_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantity_invoiced
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c39c4ec-03da-49e3-9ec3-0edd7d9832e5
+		summarizeBy: sum
+		sourceColumn: quantity_invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoiced
+		dataType: double
+		lineageTag: dc0c37d2-7fa2-4d85-9a15-4e9b67a27a6d
+		summarizeBy: sum
+		sourceColumn: invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin_pct
+		dataType: double
+		lineageTag: 96beb89e-8935-4492-875c-49a386971aa2
+		summarizeBy: sum
+		sourceColumn: gross_margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_product_performance = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_product_performance", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

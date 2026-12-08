@@ -1,0 +1,189 @@
+table fact_deliveries
+	lineageTag: 2e492606-baa5-4cb3-bae2-72c1ea2d76bd
+
+	column delivery_line_id
+		dataType: string
+		lineageTag: 2f231873-6c94-428d-94b4-62964d9d6e31
+		summarizeBy: none
+		sourceColumn: delivery_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_id
+		dataType: string
+		lineageTag: 27a41188-63ca-4aa7-ab62-e950220dabad
+		summarizeBy: none
+		sourceColumn: delivery_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_line_id
+		dataType: string
+		lineageTag: 5456bbd8-591e-42ba-9f40-bb32617e0203
+		summarizeBy: none
+		sourceColumn: order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 7d5c7a78-2488-4ff8-8ec2-198cece09ef7
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: c3c78444-c50a-4c7b-aede-6349468b1b4f
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: cf8331a6-1b81-4aa7-884e-7f64d7541516
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_code
+		dataType: string
+		lineageTag: 9fce6e89-57b1-4f06-945d-74c72f3797b1
+		summarizeBy: none
+		sourceColumn: warehouse_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f516a39b-104b-40d4-a7ad-ce43a18909f1
+		summarizeBy: none
+		sourceColumn: scheduled_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipped_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b34d2793-e63f-47c9-b2b7-8b93d8036a52
+		summarizeBy: none
+		sourceColumn: shipped_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fa02834e-f896-4c21-85b5-26ac542911cd
+		summarizeBy: none
+		sourceColumn: delivered_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_status
+		dataType: string
+		lineageTag: 65ae6f0c-9011-4aa0-bc1f-06301f21002b
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity_shipped
+		dataType: int64
+		formatString: 0
+		lineageTag: 2de476d6-e04c-4dff-bbcb-921e136bdbe8
+		summarizeBy: sum
+		sourceColumn: quantity_shipped
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity_delivered
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d2f893c-c13c-4cbe-babf-8403866dd3a2
+		summarizeBy: sum
+		sourceColumn: quantity_delivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_lead_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 6970071c-737a-4a98-aafe-d561bcf028b3
+		summarizeBy: sum
+		sourceColumn: delivery_lead_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_on_time
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 11c7d8b8-efa5-469f-a231-eeae3f259c07
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3e7c487b-fab4-460b-8c01-49137c6234eb
+		summarizeBy: none
+		sourceColumn: event_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 099a4b6a-2ced-461d-9ae1-b9d6f19b511b
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: string
+		isHidden
+		lineageTag: 8046a7e6-6241-4d3a-9623-b356b0a3e9e6
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c24fd8c-cb96-47a6-91a2-39ec7d5b89c2
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: c0143929-1e71-4040-8528-3594fcb76d4f
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_deliveries = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_deliveries", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

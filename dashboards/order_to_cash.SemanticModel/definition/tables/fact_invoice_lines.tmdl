@@ -1,0 +1,165 @@
+table fact_invoice_lines
+	lineageTag: 170001a9-e409-4fa7-bbf8-d9cbdfaa626a
+
+	column invoice_line_id
+		dataType: string
+		lineageTag: f7611cdf-1b2d-4d5e-b6e5-a3e4e14a7079
+		summarizeBy: none
+		sourceColumn: invoice_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_id
+		dataType: string
+		lineageTag: b980a388-f51b-4a65-9fc8-25a724207e34
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column erp_order_id
+		dataType: string
+		lineageTag: 471fe4ae-787a-4f5b-8b17-d5c86520f4dc
+		summarizeBy: none
+		sourceColumn: erp_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column erp_order_line_id
+		dataType: string
+		lineageTag: 8e6ba1e7-a2ca-488a-83ca-b5b40206f18f
+		summarizeBy: none
+		sourceColumn: erp_order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column erp_delivery_line_id
+		dataType: string
+		lineageTag: 7eddedda-6a68-4ff0-a79e-99ceaeec28e7
+		summarizeBy: none
+		sourceColumn: erp_delivery_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: c7400387-40d5-4f8b-9e9c-c06fff3144fd
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: f6bc78e8-c133-42f3-97d0-633855e192e3
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ee9c561-ecbf-4c33-aaea-a6bc7d650088
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: f7a2bcc0-c43d-484e-809b-559d9407548d
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: e481d376-ec4d-48ab-8dea-6e894857d2e3
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_pct
+		dataType: double
+		lineageTag: 8ee3151e-24bb-4bab-990f-717da1aee12d
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column line_amount
+		dataType: double
+		lineageTag: c7ab2a3c-6c81-4612-9ad8-6e6e200e3f89
+		summarizeBy: sum
+		sourceColumn: line_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 32da098e-1f22-4f36-834c-3bc534c2c0b6
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: a5c4ffe2-5883-4cdd-bb28-9742e1063215
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: string
+		isHidden
+		lineageTag: 67b3e741-28ad-491b-9d15-ca864f9402e1
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25b021ce-f7f0-4347-92d5-69db75014a62
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 21611132-8c5e-4fbe-9570-e90bd67cdce8
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_invoice_lines = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_invoice_lines", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

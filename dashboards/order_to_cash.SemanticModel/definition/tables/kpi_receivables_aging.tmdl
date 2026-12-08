@@ -1,0 +1,72 @@
+table kpi_receivables_aging
+	lineageTag: db13c731-869e-4d1c-b2d6-911b4f80f76e
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 07733dba-1d95-4729-80bf-570ad061ee7a
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column aging_bucket
+		dataType: string
+		lineageTag: 59d6631b-9b42-4641-96e4-689eebb6be8d
+		summarizeBy: none
+		sourceColumn: aging_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column bucket_order
+		dataType: int64
+		formatString: 0
+		lineageTag: a8bb9728-cd14-451a-8006-d8df2ff12ba3
+		summarizeBy: sum
+		sourceColumn: bucket_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 745d5f08-91b9-41a1-9480-0a468b361d91
+		summarizeBy: sum
+		sourceColumn: invoice_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 3af59408-75c5-40d8-9ce0-8626069457d7
+		summarizeBy: sum
+		sourceColumn: customer_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column outstanding_amount
+		dataType: double
+		lineageTag: a94c2537-6d0c-4e61-af63-80ff517b3aee
+		summarizeBy: sum
+		sourceColumn: outstanding_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_receivables_aging = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_receivables_aging", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

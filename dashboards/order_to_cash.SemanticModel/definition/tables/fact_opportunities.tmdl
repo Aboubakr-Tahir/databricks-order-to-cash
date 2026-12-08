@@ -1,0 +1,153 @@
+table fact_opportunities
+	lineageTag: 8519fd30-89d0-4cf2-9251-43ac899ea5bd
+
+	column opportunity_id
+		dataType: string
+		lineageTag: ba956e3b-0a80-4f3f-b531-04376efd8dea
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: 6b4fce9f-e508-4dc2-bd33-64d165c1991a
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 903fe637-d7e1-407e-9807-a19f0770f8a1
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_close_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cb8fea8f-3c93-44dd-8abc-e30de64d250c
+		summarizeBy: none
+		sourceColumn: expected_close_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column actual_close_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7d14fecc-08e6-44ae-a100-1c86f809c0ed
+		summarizeBy: none
+		sourceColumn: actual_close_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column stage
+		dataType: string
+		lineageTag: 8f29d267-bd47-4c47-a94d-a55603efee19
+		summarizeBy: none
+		sourceColumn: stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column estimated_amount
+		dataType: double
+		lineageTag: aae5900a-539e-4147-badd-58dc5b6e1756
+		summarizeBy: sum
+		sourceColumn: estimated_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column probability
+		dataType: double
+		lineageTag: e5ccba63-54e2-41f7-b4c5-641535e97fc2
+		summarizeBy: sum
+		sourceColumn: probability
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 3c7efb2c-a38a-487f-b049-e3aea0df2953
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_won
+		dataType: int64
+		formatString: 0
+		lineageTag: 327be418-da4d-4ca5-ac57-9bfa78ad92be
+		summarizeBy: sum
+		sourceColumn: is_won
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bcc605d-f4d4-44ed-9323-9c20879a91ab
+		summarizeBy: sum
+		sourceColumn: is_closed
+
+		annotation SummarizationSetBy = Automatic
+
+	column weighted_pipeline_amount
+		dataType: double
+		lineageTag: 8011d2cc-40b4-4473-8f19-859ad9324868
+		summarizeBy: sum
+		sourceColumn: weighted_pipeline_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 7ccc902f-4b9a-4c7c-a0c4-a6068be84515
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b31697ec-884e-42b4-8547-9c92f456a21f
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 99c712b1-8f46-495c-a298-f84a189e4e59
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_opportunities = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_opportunities", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

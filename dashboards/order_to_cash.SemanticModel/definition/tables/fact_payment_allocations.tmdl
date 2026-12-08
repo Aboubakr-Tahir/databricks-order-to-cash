@@ -1,0 +1,104 @@
+table fact_payment_allocations
+	lineageTag: a1ed4ec1-7b69-4242-a21c-573ad9dd97c6
+
+	column allocation_id
+		dataType: string
+		lineageTag: 6b95bd5a-fe2b-4a0d-9507-d4bc57744d85
+		summarizeBy: none
+		sourceColumn: allocation_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_id
+		dataType: string
+		lineageTag: 8bdbc711-f6f9-4c7b-814a-2f9d842bb863
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_id
+		dataType: string
+		lineageTag: d5a9540a-c8ef-423d-8b54-3073afcdc380
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: 35982168-cae4-4fd7-b3ab-5c8dad79d9c1
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column allocated_amount
+		dataType: double
+		lineageTag: be2f3447-2b53-4899-9230-1a1517c3f373
+		summarizeBy: sum
+		sourceColumn: allocated_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column allocation_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 40242059-dcbf-49b3-b733-4c087a8c3488
+		summarizeBy: none
+		sourceColumn: allocation_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column payment_delay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b1d026a-57ee-4fb2-8e8f-20817976260c
+		summarizeBy: sum
+		sourceColumn: payment_delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: d0a096d9-45bc-4246-b60c-26b81486842e
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c85971b3-5eea-426d-948a-cefb1e4a9202
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 3baed6af-df6f-47ec-ae97-81a49708d283
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_payment_allocations = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_payment_allocations", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

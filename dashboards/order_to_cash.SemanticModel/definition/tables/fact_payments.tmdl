@@ -1,0 +1,115 @@
+table fact_payments
+	lineageTag: 291a0be5-65eb-432f-912a-b3b0b0d25172
+
+	column payment_id
+		dataType: string
+		lineageTag: 644965b6-88a0-40c6-965b-118078389695
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column master_customer_id
+		dataType: string
+		lineageTag: 6ef6c672-c4c2-404a-a8be-ea511ee510f3
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e3a5160c-0bcb-4a97-8c57-2dc2e7c014e4
+		summarizeBy: none
+		sourceColumn: payment_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column payment_method
+		dataType: string
+		lineageTag: 9edb15a6-af04-400d-8985-91faec97b742
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: a3a1f43f-9b9d-423d-a347-814b53619c54
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column allocated_amount
+		dataType: double
+		lineageTag: e68c363e-1a3a-47bd-89ee-c03316ceb451
+		summarizeBy: sum
+		sourceColumn: allocated_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unallocated_amount
+		dataType: double
+		lineageTag: 36edbcd4-8234-4bcf-901e-e1adc3a5e145
+		summarizeBy: sum
+		sourceColumn: unallocated_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 9c0c6a3b-640e-44eb-a516-1dd74506684f
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 6713b611-17d0-4804-8a56-a2236e856cc3
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4e3a432e-e52d-4605-9e8d-83f8cb5f418d
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_batch_id
+		dataType: string
+		isHidden
+		lineageTag: da883a36-f604-4c83-bbdd-9516ed277564
+		summarizeBy: none
+		sourceColumn: _gold_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_payments = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fact_payments", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

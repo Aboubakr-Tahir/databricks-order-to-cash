@@ -1,0 +1,161 @@
+table kpi_customer_performance
+	lineageTag: dbc0ca4a-6f8d-447c-a7eb-727c16f521b3
+
+	column master_customer_id
+		dataType: string
+		lineageTag: f4168778-7a99-4cf1-8a1d-7d60bf7f6447
+		summarizeBy: none
+		sourceColumn: master_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column commercial_name
+		dataType: string
+		lineageTag: 401fd535-cbc7-4a0c-bba0-192a8663faea
+		summarizeBy: none
+		sourceColumn: commercial_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: 6bf397e1-8616-40cc-abf7-bba433ca0ea8
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column industry
+		dataType: string
+		lineageTag: bfec0e2a-77fe-43dc-91e1-1ae90365cd64
+		summarizeBy: none
+		sourceColumn: industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: b1a623b0-1c0a-48b3-8771-3b17bbdaf813
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: ebca6dd5-af9a-45fd-b53f-bda3636696d8
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_limit
+		dataType: double
+		lineageTag: a2e34347-4517-4201-9500-98b8f76b664c
+		summarizeBy: sum
+		sourceColumn: credit_limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 55cb181a-a295-4e9a-bfa0-4c69e224f1c2
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: double
+		lineageTag: 872c6b2c-fc3e-41b5-bbf5-588a7627a403
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin
+		dataType: double
+		lineageTag: 1175dfd9-9b44-453b-81f6-3acca04e7a48
+		summarizeBy: sum
+		sourceColumn: gross_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column invoiced
+		dataType: double
+		lineageTag: 761475d1-08c6-407e-a0e5-9bd992111582
+		summarizeBy: sum
+		sourceColumn: invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collected
+		dataType: double
+		lineageTag: 973f2975-fce5-414c-9ea5-1cc7ac34f68c
+		summarizeBy: sum
+		sourceColumn: collected
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outstanding
+		dataType: double
+		lineageTag: 30b2f0da-3e6b-420c-84f5-dcc4a3c85c4d
+		summarizeBy: sum
+		sourceColumn: outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column overdue_amount
+		dataType: double
+		lineageTag: aadabb9c-0b17-489e-a710-5fcf579b319e
+		summarizeBy: sum
+		sourceColumn: overdue_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collection_rate_pct
+		dataType: double
+		lineageTag: 797cb06a-7efe-40fe-a4f3-d7481b0f8753
+		summarizeBy: sum
+		sourceColumn: collection_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column credit_utilization_pct
+		dataType: double
+		lineageTag: dec903ff-b566-4504-96f1-6c23f783fafa
+		summarizeBy: sum
+		sourceColumn: credit_utilization_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_customer_performance = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_customer_performance", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

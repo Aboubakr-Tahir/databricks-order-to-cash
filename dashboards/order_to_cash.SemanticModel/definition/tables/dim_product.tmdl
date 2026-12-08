@@ -1,0 +1,135 @@
+table dim_product
+	lineageTag: 315f8c4e-2219-47a3-9551-f5350fcf2729
+
+	column product_id
+		dataType: string
+		lineageTag: d6bf557c-b3c3-4d42-b0d0-5e6a3889a208
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 0c0461bc-f19b-4030-9b5c-61634a475463
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 74a84511-5883-49a6-8ce2-710b5d7b7516
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 43577f30-cbe3-4fc5-ab09-6e18878b9ab7
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: b411ee62-3cc7-4a28-a70f-7cdedbc8fc02
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost
+		dataType: double
+		lineageTag: c46cd06e-3bb2-448c-bddd-c735a92b1330
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column list_price
+		dataType: double
+		lineageTag: 21f85d0b-c93a-4bfb-a94b-14a3c40e7e6f
+		summarizeBy: sum
+		sourceColumn: list_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 261bf4b0-3f51-4fe4-b53c-45ac45efbc17
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: db76f2d5-95ec-405a-8eee-f7e1a24a47a1
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9fe073e5-a6e7-4418-a807-be4a92e6635e
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column attribute_hash
+		dataType: string
+		isHidden
+		lineageTag: c5c74e96-6e8a-4d4b-b709-ca6ab9acb5f4
+		summarizeBy: none
+		sourceColumn: attribute_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c18eaab2-be6c-4a65-8151-6236063b84e8
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fc69ad04-77ce-4116-b947-2f3452a9d6a0
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	column surrogate_key
+		dataType: string
+		isHidden
+		lineageTag: 5e6f639d-6c49-411d-a275-d9190a3f5ece
+		summarizeBy: none
+		sourceColumn: surrogate_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_product", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

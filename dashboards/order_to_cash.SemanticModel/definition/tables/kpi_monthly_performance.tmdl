@@ -1,0 +1,91 @@
+table kpi_monthly_performance
+	lineageTag: 4b95279e-cc84-4005-9386-9a2b95dbc419
+
+	column year_month
+		dataType: string
+		lineageTag: 42eba392-9bc9-436f-8219-884b72a5f924
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 30ce5e3c-e330-445b-9397-5c703962a753
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: double
+		lineageTag: e88649a0-b108-4d21-bcb3-a099425621b2
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin
+		dataType: double
+		lineageTag: 98577652-a5ad-4cb3-93c2-1563db210097
+		summarizeBy: sum
+		sourceColumn: gross_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column invoiced
+		dataType: double
+		lineageTag: 9ccb4c3c-21b9-442b-bf21-b4378f492f71
+		summarizeBy: sum
+		sourceColumn: invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column invoice_cohort_collected
+		dataType: double
+		lineageTag: 95f5679b-8708-4ee6-9252-598b2af9fe59
+		summarizeBy: sum
+		sourceColumn: invoice_cohort_collected
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cohort_outstanding
+		dataType: double
+		lineageTag: 4c2610ed-074a-4e53-9bd6-12e31f3189d6
+		summarizeBy: sum
+		sourceColumn: cohort_outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cash_received
+		dataType: double
+		lineageTag: 49eed13d-f328-4245-a9a3-0bddda460f73
+		summarizeBy: sum
+		sourceColumn: cash_received
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_monthly_performance = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_monthly_performance", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

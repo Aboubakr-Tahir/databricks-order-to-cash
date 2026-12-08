@@ -1,0 +1,246 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1274.5592836895637,
+            "y": 174.46284206985749
+          },
+          "nodeIndex": "dim_customer",
+          "nodeLineageTag": "f2bccef9-8595-4edb-a962-960b8bd93c15",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 544.12322214708774,
+            "y": 173.86025563618864
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "a230b990-8d05-466f-80d9-9b52e6494a50",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 2012.1048349529892,
+            "y": 164.23091735168154
+          },
+          "nodeIndex": "dim_product",
+          "nodeLineageTag": "315f8c4e-2219-47a3-9551-f5350fcf2729",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 889.61956918675855,
+            "y": 856.64642379769839
+          },
+          "nodeIndex": "fact_deliveries",
+          "nodeLineageTag": "2e492606-baa5-4cb3-bae2-72c1ea2d76bd",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1698.3415135802263,
+            "y": 852.1283949397266
+          },
+          "nodeIndex": "fact_invoice_lines",
+          "nodeLineageTag": "170001a9-e409-4fa7-bbf8-d9cbdfaa626a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1294.2912615758544,
+            "y": 854.36259884651736
+          },
+          "nodeIndex": "fact_invoices",
+          "nodeLineageTag": "481dffbb-2178-4957-8ea2-75c00a860a2b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 139.3584874261046,
+            "y": 856.16375463926977
+          },
+          "nodeIndex": "fact_opportunities",
+          "nodeLineageTag": "8519fd30-89d0-4cf2-9251-43ac899ea5bd",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 2494.1331487852476,
+            "y": 855.17946818491612
+          },
+          "nodeIndex": "fact_payment_allocations",
+          "nodeLineageTag": "a1ed4ec1-7b69-4242-a21c-573ad9dd97c6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 2108.1900152295352,
+            "y": 856.7056038814859
+          },
+          "nodeIndex": "fact_payments",
+          "nodeLineageTag": "291a0be5-65eb-432f-912a-b3b0b0d25172",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 500.26295724328656,
+            "y": 853.96167947892809
+          },
+          "nodeIndex": "fact_sales_order_lines",
+          "nodeLineageTag": "49c82ebf-3063-49f3-8d62-601125605416",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1537.0270927493036,
+            "y": 1360.7672150697945
+          },
+          "nodeIndex": "kpi_customer_performance",
+          "nodeLineageTag": "dbc0ca4a-6f8d-447c-a7eb-727c16f521b3",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 181.9103464960624,
+            "y": 1361.9139577200081
+          },
+          "nodeIndex": "kpi_executive",
+          "nodeLineageTag": "130953a7-fe0d-4d81-9233-3ac4ddf8d120",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 628.58515869633493,
+            "y": 1357.0531099286723
+          },
+          "nodeIndex": "kpi_monthly_performance",
+          "nodeLineageTag": "4b95279e-cc84-4005-9386-9a2b95dbc419",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 272
+        },
+        {
+          "location": {
+            "x": 1088.9916378718872,
+            "y": 1363.5612284132433
+          },
+          "nodeIndex": "kpi_order_to_cash",
+          "nodeLineageTag": "f4a971dd-0408-416a-8e38-777d9a09f029",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1990.1074712118889,
+            "y": 1362.998993942168
+          },
+          "nodeIndex": "kpi_product_performance",
+          "nodeLineageTag": "f3aeedb8-4bc2-47a4-aafb-7c84b5604437",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 2428.5257999249616,
+            "y": 1362.1922621373362
+          },
+          "nodeIndex": "kpi_receivables_aging",
+          "nodeLineageTag": "db13c731-869e-4d1c-b2d6-911b4f80f76e",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 224
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 51.149081187587534,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

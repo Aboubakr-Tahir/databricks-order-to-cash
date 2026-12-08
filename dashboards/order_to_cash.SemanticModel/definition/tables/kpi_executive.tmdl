@@ -1,0 +1,201 @@
+table kpi_executive
+	lineageTag: 130953a7-fe0d-4d81-9233-3ac4ddf8d120
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0ce014b0-ded1-4565-89cd-85af667520c8
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column total_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 251d9f1a-e17e-4316-a519-2c2b3e850dee
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: double
+		lineageTag: d2a77617-32f4-49f8-b8d5-fe0616f6c522
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin
+		dataType: double
+		lineageTag: 515f5684-9023-4f51-9153-208f7bf7a81a
+		summarizeBy: sum
+		sourceColumn: gross_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_invoices
+		dataType: int64
+		formatString: 0
+		lineageTag: 02972737-5044-43e0-aff8-4a1f1c76e074
+		summarizeBy: sum
+		sourceColumn: total_invoices
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_invoiced
+		dataType: double
+		lineageTag: ed67c383-f160-442f-8676-41fe1d8fa6f6
+		summarizeBy: sum
+		sourceColumn: total_invoiced
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column allocated_cash
+		dataType: double
+		lineageTag: ef34fa5b-2566-4739-b49c-3a9d92fb9046
+		summarizeBy: sum
+		sourceColumn: allocated_cash
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outstanding
+		dataType: double
+		lineageTag: 9710a0a6-ca57-497e-bf4b-a285b6880baf
+		summarizeBy: sum
+		sourceColumn: outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column overdue_amount
+		dataType: double
+		lineageTag: fee551f8-ba41-4f68-a299-ff58d612c209
+		summarizeBy: sum
+		sourceColumn: overdue_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_settlement_days
+		dataType: double
+		lineageTag: 9876b201-659b-456f-8680-b9df8bb4f11c
+		summarizeBy: sum
+		sourceColumn: avg_settlement_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cash_received
+		dataType: double
+		lineageTag: 26438255-5fdf-458c-9734-610d66154e0d
+		summarizeBy: sum
+		sourceColumn: cash_received
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unallocated_cash
+		dataType: double
+		lineageTag: 07cede00-c936-4abe-add3-b347619ad693
+		summarizeBy: sum
+		sourceColumn: unallocated_cash
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_opportunities
+		dataType: int64
+		formatString: 0
+		lineageTag: 01962f23-53ae-4f0f-952f-a17a940e9631
+		summarizeBy: sum
+		sourceColumn: total_opportunities
+
+		annotation SummarizationSetBy = Automatic
+
+	column won_opportunities
+		dataType: int64
+		formatString: 0
+		lineageTag: cb041851-6acc-4a5d-bbc3-bba69c31eee5
+		summarizeBy: sum
+		sourceColumn: won_opportunities
+
+		annotation SummarizationSetBy = Automatic
+
+	column win_rate_pct
+		dataType: double
+		lineageTag: f076ca6e-f7cc-4bfa-ae27-bec0e5c9d92f
+		summarizeBy: sum
+		sourceColumn: win_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column on_time_delivery_line_pct
+		dataType: double
+		lineageTag: b64b4629-47f9-4cbe-a315-dca4937ad4d5
+		summarizeBy: sum
+		sourceColumn: on_time_delivery_line_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_delivery_lead_days
+		dataType: double
+		lineageTag: bfd37068-db1e-4276-a6f8-537059056a5d
+		summarizeBy: sum
+		sourceColumn: avg_delivery_lead_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collection_rate_pct
+		dataType: double
+		lineageTag: 8b174c97-3c10-4c0f-989e-eace6ccdf3f7
+		summarizeBy: sum
+		sourceColumn: collection_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_margin_pct
+		dataType: double
+		lineageTag: 112db52a-3e64-4f01-81ea-9d84913ed9bf
+		summarizeBy: sum
+		sourceColumn: gross_margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_executive = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "kpi_executive", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
