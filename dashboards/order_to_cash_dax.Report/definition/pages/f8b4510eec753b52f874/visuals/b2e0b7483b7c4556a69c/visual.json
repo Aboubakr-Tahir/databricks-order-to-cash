@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b2e0b7483b7c4556a69c",
+  "position": {
+    "x": 25,
+    "y": 430,
+    "z": 5,
+    "height": 300,
+    "width": 350,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Total Allocated Cash"
+                }
+              },
+              "queryRef": "_measures.Total Allocated Cash",
+              "nativeQueryRef": "Total Allocated Cash"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "131bf6cb57d743e4bf1a",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "Total Allocated Cash"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

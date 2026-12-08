@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "97b916aa17f944449a18",
+  "position": {
+    "x": 1135,
+    "y": 430,
+    "z": 8,
+    "height": 300,
+    "width": 350,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Financial Reconciliation Difference"
+                }
+              },
+              "queryRef": "_measures.Financial Reconciliation Difference",
+              "nativeQueryRef": "Financial Reconciliation Difference"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e96eafab3c47445c8331",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "Financial Reconciliation Difference"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

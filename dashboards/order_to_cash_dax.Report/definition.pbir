@@ -2,7 +2,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../order_to_cash.SemanticModel"
+      "path": "../order_to_cash_dax.SemanticModel"
     }
   }
 }

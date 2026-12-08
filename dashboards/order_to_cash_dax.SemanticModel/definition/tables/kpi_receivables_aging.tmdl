@@ -17,6 +17,7 @@ table kpi_receivables_aging
 		lineageTag: 59d6631b-9b42-4641-96e4-689eebb6be8d
 		summarizeBy: none
 		sourceColumn: aging_bucket
+		sortByColumn: bucket_order
 
 		annotation SummarizationSetBy = Automatic
 

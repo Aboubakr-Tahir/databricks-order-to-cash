@@ -3,7 +3,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "order_to_cash.Report"
+        "path": "order_to_cash_dax.Report"
       }
     }
   ],

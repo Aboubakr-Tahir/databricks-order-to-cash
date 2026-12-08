@@ -1,11 +1,11 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
-    "type": "SemanticModel",
-    "displayName": "order_to_cash"
+    "type": "Report",
+    "displayName": "order_to_cash_dax"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "78592a55-931c-4653-8b7e-3941e3b46bc3"
+    "logicalId": "07b51da6-7557-47e1-9623-fd2ccc9a10c4"
   }
 }

@@ -29,6 +29,7 @@ ref table kpi_monthly_performance
 ref table kpi_order_to_cash
 ref table kpi_product_performance
 ref table kpi_receivables_aging
+ref table _measures
 
 ref cultureInfo en-US
 
