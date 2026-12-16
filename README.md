@@ -58,3 +58,5 @@ Execute `infra/databricks/setup.sql` in a Databricks SQL notebook to initialize 
 The existing batch pipeline remains the default. The [CDC runbook](docs/cdc.md)
 explains the optional PostgreSQL audit migration, local capture and replay checks,
 and how to validate the new reporting path before cutover.
+
+For the isolated Fedora stack, scheduled delivery and Power BI validation, see the [CDC pilot guide](docs/cdc-fedora.md).

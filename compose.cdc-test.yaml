@@ -1,0 +1,35 @@
+# Add after compose.yaml and compose.cdc.yaml, using -p otc-cdc-test.
+services:
+  postgres:
+    container_name: otc-cdc-test-postgres
+    ports: !reset []
+    volumes: !override
+      - trial_pgdata:/var/lib/postgresql/data
+      - ./infra/cdc:/opt/otc-cdc:ro,z
+  scheduler:
+    profiles: ["automatic"]
+    image: otc-cdc-receiver:local
+    restart: unless-stopped
+    depends_on:
+      receiver:
+        condition: service_healthy
+    env_file:
+      - path: .env.cdc-upload
+        required: false
+    environment:
+      CDC_ROOT: /app/data/landing/cdc
+      CDC_GENERATION: ${CDC_GENERATION:?Set a stable baseline identifier}
+    volumes:
+      - cdc_buffer:/app/data
+    command: ["python", "-u", "-m", "src.cdc.scheduled"]
+  debezium:
+    volumes:
+      - ./infra/cdc/application.properties:/debezium/config/application.properties:ro,z
+    environment:
+      DEBEZIUM_SOURCE_MAX_QUEUE_SIZE: "60000"
+      DEBEZIUM_SOURCE_MAX_BATCH_SIZE: "20000"
+      DEBEZIUM_SINK_HTTP_BATCH_MAX_SIZE: "20000"
+
+volumes:
+  trial_pgdata:
+    name: otc_cdc_isolated_pgdata_1216

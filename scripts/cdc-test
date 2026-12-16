@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run from the repository root. Never fall back to the batch pipeline's .env.
+set -eu
+exec docker compose -p otc-cdc-test --env-file .env.cdc-test \
+  -f compose.yaml -f compose.cdc.yaml -f compose.cdc-test.yaml "$@"
