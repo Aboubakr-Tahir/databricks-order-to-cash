@@ -1,6 +1,6 @@
 # Databricks Order-to-Cash Lakehouse
 
-An end-to-end data engineering project implementing an Order-to-Cash Lakehouse platform using Databricks, Delta Lake, PostgreSQL, Kafka and Debezium.
+An Order-to-Cash lakehouse using Databricks, Delta Lake, PostgreSQL and optional Debezium change capture.
 
 ## Objectives
 
@@ -24,8 +24,7 @@ An end-to-end data engineering project implementing an Order-to-Cash Lakehouse p
 - Delta Lake
 - Unity Catalog
 - PostgreSQL
-- Apache Kafka
-- Debezium
+- Debezium Server and a local Parquet buffer (optional CDC path)
 - Docker Compose
 - Python 3.12
 - uv
@@ -56,6 +55,6 @@ Execute `infra/databricks/setup.sql` in a Databricks SQL notebook to initialize 
 
 ## Project Status
 
-Under active development. Infrastructure initialization is in progress.
-
-Architecture documentation, deployment instructions, data contracts and pipeline implementations will be added progressively.
+The existing batch pipeline remains the default. The [CDC runbook](docs/cdc.md)
+explains the optional PostgreSQL audit migration, local capture and replay checks,
+and how to validate the new reporting path before cutover.

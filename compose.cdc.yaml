@@ -1,0 +1,58 @@
+# Opt in with -f compose.yaml -f compose.cdc.yaml after following docs/cdc.md.
+services:
+  postgres:
+    volumes:
+      - ./infra/cdc:/opt/otc-cdc:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+
+  receiver:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: infra/cdc/Dockerfile
+    image: otc-cdc-receiver:local
+    restart: on-failure:5
+    environment:
+      CDC_ROOT: /app/data/landing/cdc
+      CDC_OFFSETS: /offsets/offsets.dat
+      CDC_GENERATION: ${CDC_GENERATION:?Set a stable baseline identifier}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: otc_app
+      POSTGRES_PASSWORD: ${CDC_APP_PASSWORD:?Set a simulator password}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - cdc_buffer:/app/data
+      - type: volume
+        source: cdc_offsets
+        target: /offsets
+        read_only: true
+        volume:
+          nocopy: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8080),3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  debezium:
+    image: quay.io/debezium/server:3.6.0.Final
+    restart: on-failure:5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      receiver:
+        condition: service_healthy
+    environment:
+      OTEL_SDK_DISABLED: "true"
+      DEBEZIUM_SOURCE_DATABASE_DBNAME: ${POSTGRES_DB}
+      DEBEZIUM_SOURCE_DATABASE_PASSWORD: ${CDC_CAPTURE_PASSWORD:?Set a replication password}
+    volumes:
+      - ./infra/cdc/application.properties:/debezium/config/application.properties:ro
+      - cdc_offsets:/debezium/data
+
+volumes:
+  cdc_buffer:
+  cdc_offsets:
