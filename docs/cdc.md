@@ -1,6 +1,8 @@
 # Local change capture and recovery
 
-This is an opt-in pilot. It adds a single HTTP receiver and Debezium Server to PostgreSQL 16. No Kafka broker or external object store is involved. Use one receiver, one connector and one uploader per source. The existing batch pipeline stays available for comparison.
+For a first run on Fedora, start with the [isolated CDC walkthrough](cdc-fedora.md). This guide explains the data flow, a separate PowerShell setup, recovery and offline tests.
+
+The pilot adds a single HTTP receiver and Debezium Server to PostgreSQL 16. No Kafka broker or external object store is involved. Use one receiver, one connector and one uploader per source. The existing batch pipeline stays available for comparison.
 
 ## What each layer keeps
 
@@ -14,6 +16,7 @@ An invoice can go from 10,000 MAD outstanding to 6,000 and then zero between two
 | `bronze_<run>` | Materialized current rows plus the version history needed by the notebooks | Adapt replay to the existing typed inputs |
 | `silver_<run>` | Standardized records, matched customers and reconciled entities | Catch invalid records and resolve cross-system identities |
 | `gold_<run>` | Historical dimensions, facts and reporting aggregates | Compare candidate results without changing published reports |
+| `ops_<run>` | Run-specific checks and audit records | Diagnose rejected rows before using the report |
 
 Each run writes physical Delta tables. A table's Delta snapshot identifies the files for one version of that table. It does not make the other layers free. This pilot rebuilds the reporting tables for each new run ID, so keeping every trial indefinitely multiplies storage. Reserve new runs for validation and corrections. Track the last published run and required evidence before retiring trial outputs. No automated reporting-table deletion is enabled.
 
@@ -98,13 +101,16 @@ Track pending batch count, oldest unconfirmed manifest and size growth during a 
 
 ## Optional Databricks validation
 
-No live deployment is performed by the local setup. Use an isolated workspace with the catalog and volume in `infra/databricks/setup.sql`, the 13 original typed Bronze tables as schema templates, and the project folder including `src`, `configs` and `notebooks`. Install PyYAML in the notebook environment. Complete the batch walkthrough before the first CDC report. Retain the original product files and ingestion audit. Only successful imports processed before the initial snapshot can supply older prices for matching products. Reruns rebuild dimensions from the selected CDC history, independently of the current batch Gold tables. Validate in this order.
+Local setup leaves the cloud workspace unchanged. Complete the [batch walkthrough](../README.md#continue-in-databricks-and-power-bi) before the first CDC report. Use the same catalog and volume, the 13 original typed Bronze tables and a Git folder containing `src/`, `configs/`, `notebooks/` and `dashboards/`. Ensure PyYAML is available in the notebook environment. The [job setup](cdc-fedora.md#databricks) lists the two CDC jobs and the order of their tasks.
 
-1. Create a single-writer job for `01_bronze/09_cdc_events` with a `batch_id` parameter. Supply `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `CDC_JOB_ID` and `CDC_REPORT_JOB_ID` in a separate untracked `.env.cdc-upload` file. Invoke `docker compose @cdc run --rm --no-deps --env-from-file .env.cdc-upload receiver python -m src.cdc.delivery` on Compose versions supporting that flag. Without a job ID, upload stops at the first batch waiting for a receipt. Re-running the uploader retries pending work. Never use the legacy job ID for this job.
+Retain the original product files and ingestion audit. Only successful imports processed before the initial snapshot can supply older prices for matching products. Reruns rebuild dimensions from the selected CDC history, independently of the current batch Gold tables. Check the following stages in order.
+
+1. Use the single-writer job for `01_bronze/09_cdc_events` with a `batch_id` parameter. Supply `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `CDC_JOB_ID` and `CDC_REPORT_JOB_ID` in a separate untracked `.env.cdc-upload` file. Invoke `docker compose @cdc run --rm --no-deps --env-from-file .env.cdc-upload receiver python -m src.cdc.delivery` on Compose versions supporting that flag. Without a job ID, upload stops at the first batch waiting for a receipt. Re-running the uploader retries pending work. Never use the legacy job ID for this job.
 2. Validate `ops.cdc_batches` and `bronze.cdc_events`. The receipt must match the complete manifest, including checksum and count, and account for all duplicate and newly inserted events. Only after verification, optional `--cleanup` permits local removal after 24 hours. Remote Landing cleanup is manual. Keep the two legacy extract directories intact.
 3. Run `02_silver/10_cdc_state` with generation, inclusive numeric cutoff ending on a complete transaction, UTC report_date (YYYY-MM-DD), and unique batch_id such as `cdc_trial01`. For corrections, `corrects` names the earlier failed run. The bounded pilot checks the contiguous range, snapshot and audit pairs before rebuilding current state. It collects at most 200,000 events and 64 MiB of compressed inputs on the driver. Measure actual memory before scaling.
 4. Run 03 through 08 sequentially with that same `cdc_` batch ID, stopping on any failure. Inspect `bronze_cdc_trial01`, `silver_cdc_trial01`, `gold_cdc_trial01` and `ops_cdc_trial01`. The CDC output is isolated. The audit, customer and product displays use the run-specific schemas. Customer history uses identities resolved at the selected cutoff. Validate remapped or deleted identities separately before relying on historical attribution.
-5. Reconcile source keys, invoice balances, confirmed payments, allocations, customer matches, historical assignments and KPI totals. Replay with the original cutoff, code and report date. A committed over-allocation should preserve failed keys and block publication. Correct the source and use a new run with a later cutoff. Do not overwrite previously published reporting tables. Switch consumers only after parity and recovery checks, retaining the old outputs for rollback.
+5. Run [11](../notebooks/03_gold/11_validate_powerbi_cdc.py) with the same batch ID. It checks the Gold column types, dimension keys and fact relationships required by the Power BI project. After it passes, [export and refresh the report](cdc-fedora.md#power-bi-validation).
+6. Reconcile source keys, invoice balances, confirmed payments, allocations, customer matches, historical assignments and KPI totals. Replay with the original cutoff, code and report date. A committed over-allocation should preserve failed keys and block publication. Correct the source and use a new run with a later cutoff. Do not overwrite previously published reporting tables. Switch consumers only after parity and recovery checks, retaining the old outputs for rollback.
 
 ## Local acceptance results
 
