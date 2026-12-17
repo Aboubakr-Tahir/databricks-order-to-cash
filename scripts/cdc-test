@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 # Run from the repository root. Never fall back to the batch pipeline's .env.
 set -eu
-exec docker compose -p otc-cdc-test --env-file .env.cdc-test \
+unset COMPOSE_PROJECT_NAME CDC_PROJECT CDC_POSTGRES_VOLUME
+if [ "${1:-}" = init ]; then
+  exec uv run --locked python scripts/init_cdc.py
+fi
+if [ "${1:-}" = check ]; then
+  POSTGRES_PASSWORD=$(uv run --locked python -c 'from dotenv import dotenv_values; print(dotenv_values(".env.cdc-test")["CDC_CAPTURE_PASSWORD"])')
+  export POSTGRES_PASSWORD
+  set -- exec -T -e POSTGRES_USER=otc_capture -e POSTGRES_PASSWORD receiver python -m src.cdc.check
+fi
+exec docker compose --env-file .env.cdc-test \
   -f compose.yaml -f compose.cdc.yaml -f compose.cdc-test.yaml "$@"

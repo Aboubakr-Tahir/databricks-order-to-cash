@@ -62,7 +62,7 @@ The local demo creates a PostgreSQL database, generates synthetic transactions a
 
 ### Start with a fresh checkout
 
-Use Bash on Linux or WSL2 with Git, Docker Compose v2, [uv](https://docs.astral.sh/uv/) and port 5432 available. Both branches share the same default database. Use a fresh volume for the first load and skip the generator if you already have data.
+Use Bash on Linux or WSL2 with Git, Docker Compose v2 (2.24.4 or later for CDC), [uv](https://docs.astral.sh/uv/) and port 5432 available. Both branches share the same default database. Use a fresh volume for the first load and skip the generator if you already have data.
 
 ```bash
 git clone --branch feature/debezium-cdc-lakehouse https://github.com/Aboubakr-Tahir/databricks-order-to-cash.git
@@ -89,7 +89,7 @@ To stop after the local demo, run `docker compose stop postgres`. Resume with `d
 
 ### Continue in Databricks and Power BI
 
-1. Connect this branch as a Databricks Git folder. Run [setup.sql](infra/databricks/setup.sql) in a fresh workspace with catalog creation privileges. Set `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in your local `.env`.
+1. Connect this branch as a Databricks Git folder (for example `otc-cdc`). In the Git dialog, select the correct branch, pull and compare its commit with GitHub before running the notebooks. Run [setup.sql](infra/databricks/setup.sql) in a fresh workspace with catalog creation privileges. Set `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in your local `.env`.
 2. Upload the full batch from the repository root.
 
 ```bash
@@ -110,7 +110,7 @@ uv run python scripts/create_jobs.py --dry-run
 uv run python scripts/create_jobs.py
 ```
 
-Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses matching task paths and dependencies. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
+Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses jobs with matching notebook paths and dependencies, even if the task labels differ. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
 
 ```bash
 uv run python -m src.data_generator.simulator
@@ -123,9 +123,13 @@ For subsequent runs, repeat only the simulator and incremental pipeline commands
 
 ### Optional CDC pilot
 
-Follow the [source setup and recovery guide](docs/cdc.md) and the [isolated Fedora runbook](docs/cdc-fedora.md). Use a separate test database and replication credentials. The same creation script provisions both CDC jobs alongside the incremental job. Set `CDC_JOB_ID` and `CDC_REPORT_JOB_ID` in `.env.cdc-upload` before enabling the scheduler. To create only the CDC jobs use `uv run python scripts/create_cdc_jobs.py`.
+For a new, isolated local demo on Fedora, run `scripts/cdc-test init` once. It creates private credentials, a separate PostgreSQL database, 13 populated source tables, the audit publication and a Debezium receiver. The [Fedora guide](docs/cdc-fedora.md) covers snapshot verification, the first payment and cloud delivery. No Databricks token is needed for local capture.
 
-After successful reporting, export a copy of the model pointing at the validated schema. The argument is the run name without the `gold_` prefix.
+**Before reporting in Databricks**, finish the full batch steps above, including notebooks 01 and 03–08. CDC uses the 13 typed Bronze tables and earlier audited product history. The [CDC guide](docs/cdc.md) explains replay and retention. Use a new report name for a new cutoff.
+
+If you use separate Git folders, set `DATABRICKS_PROJECT_ROOT` to the absolute path of `otc-main` and `DATABRICKS_CDC_ROOT` to that of `otc-cdc`. Run `uv run python scripts/create_cdc_jobs.py` to create just the two CDC jobs. Skip this if you already created all three jobs from the CDC branch. Both manual reporting and the scheduler use the IDs in `.env.cdc-upload`, including when using a custom prefix.
+
+After notebook 11 succeeds, export a copy of the model pointing at the validated schema. The argument is the run name without the `gold_` prefix. This offline export only changes the model parameter. It cannot verify a remote schema.
 
 ```bash
 read -r -p "CDC run name (cdc_...): " RUN

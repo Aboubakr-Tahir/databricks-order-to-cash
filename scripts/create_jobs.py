@@ -43,11 +43,15 @@ def job_spec(root, name, paths, parameters):
 
 
 def task_layout(tasks):
-    # The Jobs API can reorder tasks and return extra fields with defaults.
+    # Task labels can differ between a hand-built job and a generated job.
+    # Compare the actual notebook graph, including its execution conditions.
+    paths = {t.task_key: t.notebook_task.notebook_path if t.notebook_task else None
+             for t in tasks}
+    if None in paths.values() or len(set(paths.values())) != len(tasks):
+        raise ValueError("Expected a distinct notebook per task. Choose another --prefix.")
     return {
-        task.task_key: (
-            task.notebook_task.notebook_path if task.notebook_task else None,
-            sorted(dep.task_key for dep in task.depends_on or []),
+        paths[task.task_key]: (
+            sorted(paths[dep.task_key] for dep in task.depends_on or []),
             task.run_if.value if task.run_if else "ALL_SUCCESS",
             bool(getattr(task, "disabled", False)),
         )
@@ -55,12 +59,13 @@ def task_layout(tasks):
     }
 
 
-def provision(client, root, prefix, cdc_only=False):
+def provision(client, root, prefix, cdc_only=False, cdc_root=None):
     for variable, suffix, paths, params in definitions():
         if cdc_only and variable == "DATABRICKS_JOB_ID":
             continue
         name = f"{prefix}_{suffix}"
-        spec = job_spec(root, name, paths, params)
+        folder = cdc_root if cdc_root and variable.startswith("CDC_") else root
+        spec = job_spec(folder, name, paths, params)
         if client is None:
             print(name, "->", *[t.notebook_task.notebook_path for t in spec["tasks"]], sep="\n  ")
             continue
@@ -81,13 +86,16 @@ def provision(client, root, prefix, cdc_only=False):
 def main(cdc_only=False):
     load_dotenv()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", default=os.getenv("DATABRICKS_PROJECT_ROOT"))
+    parser.add_argument("--root", help="Override both Git folder paths")
     parser.add_argument("--prefix", default="otc")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if not args.root or not args.root.startswith("/"):
-        parser.error("Set --root to the absolute workspace path of the Git folder.")
-    provision(None if args.dry_run else WorkspaceClient(), args.root.rstrip("/"), args.prefix, cdc_only)
+    root = args.root or os.getenv("DATABRICKS_PROJECT_ROOT")
+    cdc_root = args.root or os.getenv("DATABRICKS_CDC_ROOT") or root
+    if not all(path and path.startswith("/") for path in (root, cdc_root)):
+        parser.error("Set --root or use absolute Databricks Git folder paths in .env.")
+    provision(None if args.dry_run else WorkspaceClient(), root.rstrip("/"), args.prefix,
+              cdc_only, cdc_root.rstrip("/"))
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ services:
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infra/postgres:/docker-entrypoint-initdb.d:ro,Z
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro,z
 
     command:
       - postgres

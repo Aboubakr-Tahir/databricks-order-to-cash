@@ -1,9 +1,25 @@
 """Reference replay for a single generation, in first-delivery order."""
 
 import json
+import re
 from collections import Counter
 
 from .events import FINANCIAL, KEYS
+
+
+def prior_product_paths(records, audit, landing):
+    """Use only completed product imports that predate this generation's snapshot."""
+    start = min(r["source_ms"] for r in records if r["op"] == "r")
+    paths = []
+    for row in audit:
+        if (row["source_table"] != "erp.products" or row["status"] != "SUCCESS"
+                or row["processed_ms"] is None or row["processed_ms"] >= start):
+            continue
+        batch, mode = row["batch_id"], row["load_type"].lower()
+        if mode not in ("full", "incremental") or not re.fullmatch(r"\d{8}T\d{6}Z_[0-9a-f]{8}", batch):
+            raise ValueError("Unexpected product batch in ingestion audit")
+        paths.append(f"{landing}/{mode}/{batch}/erp_products.parquet")
+    return paths
 
 
 def validate_baseline(records):

@@ -36,4 +36,22 @@ with patch.object(DataFrameWriter, "saveAsTable", capture):
 assert [(r.product_id,r.valid_from.day,r.valid_to.day,r.is_current) for r in result] == [
     ("a",1,2,False),("a",3,31,True),("b",1,2,False)], result
 print("Spark SCD2 delete and reinsertion passed")
+
+# An import can contain unrelated products or rows that postdate the snapshot.
+state = Path(__file__).parents[2] / "notebooks/02_silver/10_cdc_state.ipynb"
+for cell in json.loads(state.read_text())["cells"]:
+    source = "".join(cell["source"])
+    if "def prior_products(" in source:
+        fn = next(n for n in ast.parse(source).body
+                  if isinstance(n, ast.FunctionDef) and n.name == "prior_products")
+        exec(compile(ast.Module([fn], type_ignores=[]), str(state), "exec"))
+
+snapshot = spark.createDataFrame([("a", 1, 20)], "product_id string, created_at int, _effective int")
+imports = spark.createDataFrame(
+    [("a", 1, 10), ("a", 1, 20), ("a", 1, 30), ("a", 2, 10), ("b", 1, 10)],
+    "product_id string, created_at int, updated_at int",
+)
+past = prior_products(imports, snapshot)
+assert past.select("product_id", "_effective", "_deleted").collect() == [("a", 10, False)]
+print("Pre-snapshot product identity and time boundary passed")
 spark.stop()

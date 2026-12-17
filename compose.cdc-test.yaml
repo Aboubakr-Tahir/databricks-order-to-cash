@@ -1,14 +1,18 @@
-# Add after compose.yaml and compose.cdc.yaml, using -p otc-cdc-test.
+# Defaults preserve the original deployment. New installations use unique names.
+name: ${CDC_PROJECT:-otc-cdc-test}
 services:
   postgres:
-    container_name: otc-cdc-test-postgres
+    container_name: ${CDC_PROJECT:-otc-cdc-test}-postgres
     ports: !reset []
     volumes: !override
       - trial_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro,z
       - ./infra/cdc:/opt/otc-cdc:ro,z
+  receiver:
+    image: ${CDC_PROJECT:-otc-cdc-receiver}:local
   scheduler:
     profiles: ["automatic"]
-    image: otc-cdc-receiver:local
+    image: ${CDC_PROJECT:-otc-cdc-receiver}:local
     restart: unless-stopped
     depends_on:
       receiver:
@@ -32,4 +36,4 @@ services:
 
 volumes:
   trial_pgdata:
-    name: otc_cdc_isolated_pgdata_1216
+    name: ${CDC_POSTGRES_VOLUME:-otc_cdc_isolated_pgdata_1216}
