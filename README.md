@@ -1,61 +1,100 @@
-# Databricks Order-to-Cash Lakehouse
+# Order-to-Cash Lakehouse on Databricks
 
-An end-to-end data engineering project implementing an Order-to-Cash Lakehouse platform using Databricks, Delta Lake, PostgreSQL, Kafka and Debezium.
+**How much do customers still owe, and which invoices should finance follow up on?** A sale starts in CRM, ships through ERP and gets invoiced in SAP. Each system uses its own customer IDs. A single invoice can receive several partial payments, so joining invoices directly to payments can double-count revenue.
 
-## Objectives
+This project simulates those systems in **13 PostgreSQL tables**. It matches customer identities, reconciles payment allocations against invoices and gives sales and finance a shared Power BI report. In the example below, **MAD 118.75 million** remained outstanding.
 
-- Incremental data ingestion
-- Log-based Change Data Capture (CDC)
-- Medallion architecture
-- Idempotent data processing
-- Schema enforcement and evolution
-- Historical backfills and replay
-- Slowly Changing Dimensions (SCD Type 1 and 2)
-- Dimensional modeling
-- Data quality and business reconciliation
-- Unity Catalog governance
-- Spark performance optimization
-- Business intelligence serving
+## 1. Architecture and results
 
-## Technology Stack
+![PostgreSQL to Parquet, Databricks Bronze, Silver and Gold, then Power BI](docs/images/architecture.png)
 
-- Databricks Free Edition
-- Apache Spark / PySpark
-- Delta Lake
-- Unity Catalog
-- PostgreSQL
-- Apache Kafka
-- Debezium
-- Docker Compose
-- Python 3.12
-- uv
-- Git / GitHub
-- Power BI
+**This branch runs the full and incremental batch pipeline.** Python takes a full snapshot, then reads changes using each table’s `updated_at` watermark. It uploads Parquet files to a Unity Catalog volume and writes the manifest last. After a successful incremental job, the pipeline checks the batch receipt before advancing the local checkpoint.
 
-## Prerequisites
+| Layer | What happens to an invoice |
+| --- | --- |
+| [Bronze](notebooks/01_bronze) | Delta MERGE applies newer rows by primary key so retries do not duplicate invoices. |
+| [Silver](notebooks/02_silver) | PySpark quarantines invalid rows, matches customers across systems and computes the balance after payment allocations. |
+| [Gold](notebooks/03_gold) | Facts join to the customer and product versions valid on the transaction date (SCD Type 2). Power BI imports the resulting tables. |
 
-- Docker Engine
-- Docker Compose
-- Git
-- uv
-- Databricks Free Edition account
+### Databricks execution
 
-## Local Environment Setup
+The incremental job runs seven tasks, from the Bronze merge through the Gold KPIs. The recorded run completed in **7 min 42 s**.
+
+![Successful otc_incremental_pipeline run with seven notebook tasks](docs/images/batch-run.png)
+
+### Power BI results
+
+The historical report shows synthetic data with all filters open. Amounts are in Moroccan dirhams (MAD). The figures describe the captured run and can change after simulation.
+
+| Orders by value | Invoiced | Cash received | Outstanding |
+| ---: | ---: | ---: | ---: |
+| 632.16 M | 520.63 M | 401.88 M | **118.75 M** |
+
+Finance collected **77.19%** of invoiced value. The average settlement time was **28.9 days** and gross margin was **25.32%**. In this snapshot, the entire outstanding balance was overdue.
+
+![Executive overview of orders, invoicing, collections and margins](dashboards/screenshots/01_executive_overview.png)
+
+![Finance dashboard with invoice aging, monthly collections and unpaid invoices](dashboards/screenshots/04_finance_receivables.png)
+
+<details>
+<summary>See sales performance and order fulfillment</summary>
+
+![Sales by customer and product](dashboards/screenshots/02_sales_performance.png)
+
+![Order-to-cash operations](dashboards/screenshots/03_order_to_cash.png)
+
+</details>
+
+## 2. Run locally in under 20 minutes
+
+The local demo creates a PostgreSQL database, generates synthetic transactions and exports a validated Parquet batch. **No Databricks account is needed for this part.** Allow extra time for first-time downloads, workspace permissions and Power BI setup.
+
+### Start with a fresh checkout
+
+Use Bash on Linux or WSL2 with Git, Docker Compose v2, [uv](https://docs.astral.sh/uv/) and port 5432 available. Both branches share the same default database. Use a fresh volume for the first load and skip the generator if you already have data.
 
 ```bash
-git clone https://github.com/Aboubakr-Tahir/databricks-order-to-cash.git
-
+git clone --branch main https://github.com/Aboubakr-Tahir/databricks-order-to-cash.git
 cd databricks-order-to-cash
-
 uv sync --locked
+cp .env.example .env
 ```
 
-## Databricks Setup
+Set a fresh `POSTGRES_PASSWORD` in `.env` and keep the sample database and user names. Keep credentials out of Git.
 
-Execute `infra/databricks/setup.sql` in a Databricks SQL notebook to initialize the project catalog, schemas and managed volume.
+```bash
+docker compose config --quiet
+docker compose up -d --wait postgres
+uv run python -m src.data_generator.database
+uv run python -m src.data_generator.historical
+uv run python -m src.ingestion.extract
+```
 
-## Project Status
+### Check the result
 
-Under active development. Infrastructure initialization is in progress.
+Look for **SUCCESS** and matching source and Parquet counts. With the default seed, the initial extract produced **49,410 rows across 13 tables**. Copy the printed batch ID for the cloud steps. The output is under `data/landing/full/<batch_id>/`, alongside `manifest.json`.
 
-Architecture documentation, deployment instructions, data contracts and pipeline implementations will be added progressively.
+To stop after the local demo, run `docker compose stop postgres`. Resume with `docker compose start postgres`.
+
+### Continue in Databricks and Power BI
+
+1. Connect this branch as a Databricks Git folder. Run [setup.sql](infra/databricks/setup.sql) in a fresh workspace with catalog creation privileges. Set `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in your local `.env`.
+2. Upload the full batch from the repository root.
+
+```bash
+read -r -p "Full batch ID: " BATCH_ID
+uv run python -m src.ingestion.upload --batch-id "$BATCH_ID"
+```
+
+3. In Databricks, run notebook **01**, then **03 → 04 → 05 → 06 → 07 → 08** in order. Use the uploaded ID for the `batch_id` parameter. Once the full load succeeds, initialize the checkpoint **once**.
+4. Create a Databricks job named `otc_incremental_pipeline` with sequential notebook tasks **02 → 03 → 04 → 05 → 06 → 07 → 08**. Pass the job parameter `batch_id` to the notebooks and put the numeric job ID in `DATABRICKS_JOB_ID` in `.env`.
+
+```bash
+uv run python -m src.ingestion.checkpoint --initialize "data/landing/full/$BATCH_ID/manifest.json"
+uv run python -m src.data_generator.simulator
+uv run python -m src.pipelines.incremental_pipeline
+```
+
+For subsequent runs, repeat only the simulator and incremental pipeline commands. The simulator changes the demo database.
+
+5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Change the Databricks server hostname and SQL warehouse HTTP path to your own, sign in and refresh. Check the executive totals against Finance & Receivables.
