@@ -188,9 +188,9 @@ table dim_customer
 		mode: import
 		source =
 				let
-				  Source = DatabricksMultiCloud.Catalogs("dbc-538235da-c849.cloud.databricks.com", "/sql/1.0/warehouses/d77da749d598f997", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  Source = DatabricksMultiCloud.Catalogs(DatabricksHost, WarehouseHttpPath, [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
 				  #"Navigation 1" = Source{[Name = "order_to_cash", Kind = "Database"]}[Data],
-				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = GoldSchema, Kind = "Schema"]}[Data],
 				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_customer", Kind = "Table"]}[Data]
 				in
 				  #"Navigation 3"

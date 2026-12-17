@@ -22,10 +22,11 @@ It skips confirmed batches. Keep the snapshot, offsets and buffer together.
 
 ## Databricks
 
-Keep the Git folder named `otc-cdc` next to the original incremental notebook, on
-`feature/debezium-cdc-lakehouse`. For a new workspace with the original job deployed,
-run `uv run python scripts/create_cdc_jobs.py` once. It reuses the serverless environment
-and skips existing job names. Set CDC_JOB_ID to the ingestion job ID.
+Sync the CDC branch in a Databricks Git folder and set its absolute workspace path in
+`DATABRICKS_PROJECT_ROOT` in `.env`. Run `uv run python scripts/create_jobs.py` for all three
+jobs or `uv run python scripts/create_cdc_jobs.py` for the two CDC jobs only.
+Neither command depends on a previously configured job. Use `--dry-run` to inspect paths.
+Copy the two CDC IDs into `.env.cdc-upload`.
 
 After delivery, choose a cutoff ending after the snapshot or a complete transaction.
 Use a fresh run name for a changed cutoff or reporting date. The command submits the

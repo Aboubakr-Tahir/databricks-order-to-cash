@@ -3,16 +3,12 @@
 import re
 from pathlib import Path
 
-dbutils.widgets.text("batch_id", "cdc_trial01_1216")
+dbutils.widgets.text("batch_id", "")
 run = dbutils.widgets.get("batch_id")
 if not re.fullmatch("cdc_[a-z0-9_]{1,40}", run):
     raise ValueError("Expected a CDC run name")
 schema = f"order_to_cash.gold_{run}"
-root = Path.cwd()
-if root.name == "03_gold":
-    root = root.parents[1]
-else:
-    root = root / "otc-cdc"
+root = Path.cwd().parents[1]  # notebooks/03_gold in the project folder
 model = root / "dashboards/powerbi/order_to_cash_dax.SemanticModel/definition"
 types = {
     "string": {"string"}, "dateTime": {"date", "timestamp", "timestamp_ntz"},

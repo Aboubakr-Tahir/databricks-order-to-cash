@@ -8,7 +8,7 @@ This project simulates those systems in **13 PostgreSQL tables**. It matches cus
 
 ![Incremental batch and the isolated Debezium pilot from PostgreSQL through Databricks](docs/images/architecture.png)
 
-**This branch adds a CDC pilot alongside the batch pipeline.** Python takes a full snapshot, then reads changes using each table’s `updated_at` watermark. It uploads Parquet files to a Unity Catalog volume and writes the manifest last. After a successful incremental job, the pipeline checks the batch receipt before advancing the local checkpoint.
+**This branch adds a CDC pilot alongside the batch pipeline.** Python takes a full snapshot, then reads changes using each table’s `updated_at` watermark. It uploads Parquet files to a Unity Catalog volume and writes the manifest last. The Bronze receipt confirms ingestion only. The local runner writes `_PIPELINE_SUCCESS.json` after Databricks confirms a successful job and all seven tasks (02–08). It verifies the batch ID and run ID before advancing the checkpoint. On failure, rerun the pipeline without the simulator to retry the pending batch.
 
 | Layer | What happens to an invoice |
 | --- | --- |
@@ -97,19 +97,39 @@ read -r -p "Full batch ID: " BATCH_ID
 uv run python -m src.ingestion.upload --batch-id "$BATCH_ID"
 ```
 
-3. In Databricks, run notebook **01**, then **03 → 04 → 05 → 06 → 07 → 08** in order. Use the uploaded ID for the `batch_id` parameter. Once the full load succeeds, initialize the checkpoint **once**.
-4. Create a Databricks job named `otc_incremental_pipeline` with sequential notebook tasks **02 → 03 → 04 → 05 → 06 → 07 → 08**. Pass the job parameter `batch_id` to the notebooks and put the numeric job ID in `DATABRICKS_JOB_ID` in `.env`.
+3. In Databricks, run **01**, then **03 → 04 → 05 → 06 → 07 → 08** in order. Set `batch_id` to the uploaded full batch ID in each notebook. After success, initialize the local checkpoint once in the same terminal.
 
 ```bash
 uv run python -m src.ingestion.checkpoint --initialize "data/landing/full/$BATCH_ID/manifest.json"
+```
+
+4. Set `DATABRICKS_PROJECT_ROOT` in `.env` to the absolute workspace path of your Git folder, for example `/Workspace/Users/you@example.com/otc`. The folder must contain `notebooks/` and `dashboards/`. Sync the branch first. Preview the notebook paths, then create the serverless jobs with a token authorized for Jobs. File uploads also require volume access.
+
+```bash
+uv run python scripts/create_jobs.py --dry-run
+uv run python scripts/create_jobs.py
+```
+
+Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses matching task paths and dependencies. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
+
+```bash
 uv run python -m src.data_generator.simulator
 uv run python -m src.pipelines.incremental_pipeline
 ```
 
 For subsequent runs, repeat only the simulator and incremental pipeline commands. The simulator changes the demo database.
 
-5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Change the Databricks server hostname and SQL warehouse HTTP path to your own, sign in and refresh. Check the executive totals against Finance & Receivables.
+5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Under **Transform data → Edit parameters**, set `DatabricksHost` (hostname only), `WarehouseHttpPath` (starting with `/sql/1.0/warehouses/`) and `GoldSchema` (default `gold`). All 16 queries share these parameters. Sign in to your warehouse and refresh. Check the executive totals against Finance & Receivables.
 
 ### Optional CDC pilot
 
-Follow the [source setup and recovery guide](docs/cdc.md) and the [isolated Fedora runbook](docs/cdc-fedora.md). Use a separate test database, replication credentials and Git folder named `otc-cdc`. Once the batch job exists, `uv run python scripts/create_cdc_jobs.py` creates the ingestion and reporting jobs. Configure their IDs before starting scheduled uploads. Validate the pilot in a separate Power BI project before switching reports.
+Follow the [source setup and recovery guide](docs/cdc.md) and the [isolated Fedora runbook](docs/cdc-fedora.md). Use a separate test database and replication credentials. The same creation script provisions both CDC jobs alongside the incremental job. Set `CDC_JOB_ID` and `CDC_REPORT_JOB_ID` in `.env.cdc-upload` before enabling the scheduler. To create only the CDC jobs use `uv run python scripts/create_cdc_jobs.py`.
+
+After successful reporting, export a copy of the model pointing at the validated schema. The argument is the run name without the `gold_` prefix.
+
+```bash
+read -r -p "CDC run name (cdc_...): " RUN
+uv run python scripts/powerbi_cdc.py "$RUN"
+```
+
+Extract `data/powerbi_<run>.zip` into a new folder. Confirm the connection parameters before refreshing. The original project keeps its batch schema.

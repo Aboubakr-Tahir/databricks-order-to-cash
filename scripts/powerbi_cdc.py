@@ -11,8 +11,8 @@ def export(batch_id):
     root = Path("dashboards/powerbi")
     output = Path("data") / f"powerbi_{batch_id}.zip"
     output.parent.mkdir(exist_ok=True)
-    original = b'Name = "gold", Kind = "Schema"'
-    target = f'Name = "gold_{batch_id}", Kind = "Schema"'.encode()
+    original = b'expression GoldSchema = "gold"'
+    target = f'expression GoldSchema = "gold_{batch_id}"'.encode()
     files = {}
     for path in root.rglob("*"):
         if not path.is_file() or ".pbi" in path.parts or path.name == ".platform":
@@ -21,10 +21,12 @@ def export(batch_id):
         if path.suffix not in {".json", ".tmdl", ".pbip", ".pbir", ".pbism"}:
             continue
         content = path.read_bytes()
-        if path.suffix == ".tmdl" and path.parent.name == "tables":
+        if path.name == "expressions.tmdl":
             content = content.replace(original, target)
         files[name] = content
-    if sum(data.count(target) for data in files.values()) != 16:
+    if sum(data.count(target) for data in files.values()) != 1:
+        raise ValueError("Missing GoldSchema parameter")
+    if sum(data.count(b'Name = GoldSchema, Kind = "Schema"') for data in files.values()) != 16:
         raise ValueError("Expected 16 Gold table connections")
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for name, data in files.items():
