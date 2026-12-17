@@ -96,3 +96,19 @@ def test_mismatched_receipt_does_not_advance(monkeypatch):
     with pytest.raises(RuntimeError, match="receipt"):
         pipeline.process_batch({"batch_id": "demo", "status": "SUCCESS", "tables": [{}]})
     checkpoint.assert_not_called()
+
+
+def test_job_identity_uses_notebook_paths_and_dependency_order():
+    paths = ["01_bronze/02_incremental_load", "02_silver/03_data_quality"]
+    planned = create_jobs.job_spec("/Workspace/project", "job", paths, [])["tasks"]
+    existing = create_jobs.job_spec("/Workspace/project", "job", paths, [])["tasks"]
+    existing[0].task_key = "bronze_incremental"
+    existing[1].depends_on[0].task_key = "bronze_incremental"
+    existing[1].task_key = "silver_data_quality"
+    assert create_jobs.task_layout(list(reversed(existing))) == create_jobs.task_layout(planned)
+    existing[1].depends_on = []
+    assert create_jobs.task_layout(existing) != create_jobs.task_layout(planned)
+    existing[1].depends_on = planned[1].depends_on
+    existing[0].task_key = planned[0].task_key
+    existing[0].notebook_task.notebook_path = "/Workspace/other/02_incremental_load"
+    assert create_jobs.task_layout(existing) != create_jobs.task_layout(planned)

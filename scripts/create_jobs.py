@@ -43,11 +43,15 @@ def job_spec(root, name, paths, parameters):
 
 
 def task_layout(tasks):
-    # The Jobs API can reorder tasks and return extra fields with defaults.
+    # Task labels can differ between a hand-built job and a generated job.
+    # Compare the actual notebook graph, including its execution conditions.
+    paths = {t.task_key: t.notebook_task.notebook_path if t.notebook_task else None
+             for t in tasks}
+    if None in paths.values() or len(set(paths.values())) != len(tasks):
+        raise ValueError("Expected a distinct notebook per task. Choose another --prefix.")
     return {
-        task.task_key: (
-            task.notebook_task.notebook_path if task.notebook_task else None,
-            sorted(dep.task_key for dep in task.depends_on or []),
+        paths[task.task_key]: (
+            sorted(paths[dep.task_key] for dep in task.depends_on or []),
             task.run_if.value if task.run_if else "ALL_SUCCESS",
             bool(getattr(task, "disabled", False)),
         )

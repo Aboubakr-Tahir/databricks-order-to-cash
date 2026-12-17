@@ -81,7 +81,7 @@ To stop after the local demo, run `docker compose stop postgres`. Resume with `d
 
 ### Continue in Databricks and Power BI
 
-1. Connect this branch as a Databricks Git folder. Run [setup.sql](infra/databricks/setup.sql) in a fresh workspace with catalog creation privileges. Set `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in your local `.env`.
+1. Connect this branch as a Databricks Git folder (for example `otc-main`). In the Git dialog, select the correct branch, pull and compare its commit with GitHub before running the notebooks. Run [setup.sql](infra/databricks/setup.sql) in a fresh workspace with catalog creation privileges. Set `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in your local `.env`.
 2. Upload the full batch from the repository root.
 
 ```bash
@@ -102,7 +102,7 @@ uv run python scripts/create_jobs.py --dry-run
 uv run python scripts/create_jobs.py
 ```
 
-Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses matching task paths and dependencies. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
+Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses jobs with matching notebook paths and dependencies, even if the task labels differ. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
 
 ```bash
 uv run python -m src.data_generator.simulator
@@ -112,3 +112,5 @@ uv run python -m src.pipelines.incremental_pipeline
 For subsequent runs, repeat only the simulator and incremental pipeline commands. The simulator changes the demo database.
 
 5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Under **Transform data → Edit parameters**, set `DatabricksHost` (hostname only), `WarehouseHttpPath` (starting with `/sql/1.0/warehouses/`) and `GoldSchema` (default `gold`). All 16 queries share these parameters. Sign in to your warehouse and refresh. Check the executive totals against Finance & Receivables.
+
+If you also deploy the CDC branch, keep its notebooks in a separate Git folder. Reuse this batch job and create just the two CDC jobs from that checkout with `scripts/create_cdc_jobs.py`. Keep the same catalog for the initial batch and the CDC reporting that uses its Bronze schemas.
