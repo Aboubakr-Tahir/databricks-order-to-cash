@@ -32,18 +32,21 @@ The historical report shows synthetic data with all filters open. Amounts are in
 
 Finance collected **77.19%** of invoiced value. The average settlement time was **28.9 days** and gross margin was **25.32%**. In this snapshot, the entire outstanding balance was overdue.
 
+#### 1. Executive Overview
+
 ![Executive overview of orders, invoicing, collections and margins](dashboards/screenshots/01_executive_overview.png)
 
-![Finance dashboard with invoice aging, monthly collections and unpaid invoices](dashboards/screenshots/04_finance_receivables.png)
-
-<details>
-<summary>See sales performance and order fulfillment</summary>
+#### 2. Sales Performance
 
 ![Sales by customer and product](dashboards/screenshots/02_sales_performance.png)
 
+#### 3. Order to Cash
+
 ![Order-to-cash operations](dashboards/screenshots/03_order_to_cash.png)
 
-</details>
+#### 4. Finance & Receivables
+
+![Finance dashboard with invoice aging, monthly collections and unpaid invoices](dashboards/screenshots/04_finance_receivables.png)
 
 ## 2. Run locally in under 20 minutes
 
