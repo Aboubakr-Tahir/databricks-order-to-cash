@@ -2,6 +2,7 @@
 import os
 import secrets
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -41,7 +42,18 @@ def main():
             "exec python -m src.data_generator.historical", stdin=init + "\n")
     compose(*psql, stdin="\\i /opt/otc-cdc/seal.sql\n")
     compose("up", "-d", "--wait", "receiver", "debezium")
-    print("CDC started. Wait for the snapshot to finish before writing transactions.")
+    # An active replication slot can precede the final Parquet write.
+    print("Waiting for Debezium to reconcile the initial snapshot...", flush=True)
+    deadline = time.monotonic() + 180
+    while True:
+        result = subprocess.run(["scripts/cdc-test", "check"], text=True, capture_output=True)
+        if result.returncode == 0:
+            print(result.stdout, end="")
+            print("CDC ready. All 14 tables match PostgreSQL.")
+            return
+        if time.monotonic() >= deadline:
+            raise SystemExit(result.stderr + "\nSnapshot not verified. Retry scripts/cdc-test check.")
+        time.sleep(3)
 
 
 if __name__ == "__main__":

@@ -72,3 +72,31 @@ def test_split_workspace_uses_main_for_batch_and_feature_for_cdc(monkeypatch, ca
     monkeypatch.setattr(sys, "argv", ["create_jobs.py", "--dry-run", "--root", "/Workspace/separate"])
     create_jobs.main()
     assert capsys.readouterr().out.count("/Workspace/separate/notebooks/") == 16
+
+
+def test_init_waits_for_verified_snapshot_and_preserves_credentials(tmp_path, monkeypatch):
+    import shutil
+    import time
+    from scripts import init_cdc
+
+    shutil.copy(".env.cdc-test.example", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    # The local command represents Docker. The first reconciliation is too early.
+    command = tmp_path / "scripts/cdc-test"
+    command.parent.mkdir()
+    command.write_text("""#!/bin/sh
+if [ "$1" = check ]; then
+    if [ ! -f pending ]; then touch pending; exit 1; fi
+    touch reconciled
+fi
+""")
+    command.chmod(0o700)
+    init_cdc.main()
+    assert (tmp_path / "reconciled").exists()
+    settings = tmp_path / ".env.cdc-test"
+    assert settings.stat().st_mode & 0o077 == 0
+    before = settings.read_bytes()
+    with pytest.raises(SystemExit):
+        init_cdc.main()
+    assert settings.read_bytes() == before

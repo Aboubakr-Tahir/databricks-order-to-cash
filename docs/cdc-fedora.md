@@ -14,7 +14,7 @@ scripts/cdc-test check
 
 `init` creates a private `.env.cdc-test` from [the template](../.env.cdc-test.example), with fresh passwords, a generation ID and unique Docker names. It builds the receiver, initializes CRM, ERP and SAP from the six SQL scripts, sets up the audit roles, generates 49,410 historical rows, seals the baseline and starts Debezium. It never starts the cloud uploader.
 
-Container health can turn green while Debezium is still copying the source. If the snapshot is incomplete, wait and repeat **only** `scripts/cdc-test check`. It compares 14 tables including the audit log. Keep the source quiet during this check. If the first start fails, inspect `scripts/cdc-test ps` and `scripts/cdc-test logs --tail 30 postgres receiver debezium` before resuming. Keep the settings file with the volumes. The initializer refuses to replace an existing settings file.
+Container health can turn green while Debezium is still copying the source. The initializer waits up to three minutes for all 14 tables, including the audit log, to reconcile. If it times out, repeat **only** `scripts/cdc-test check`. Keep the source quiet during this check. If the first start fails, inspect `scripts/cdc-test ps` and `scripts/cdc-test logs --tail 30 postgres receiver debezium` before resuming. Keep the settings file with the volumes. The initializer refuses to replace an existing settings file.
 
 After the first successful check, post one test order and two payments. Use a different case name for a new order.
 
