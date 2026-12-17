@@ -1,0 +1,8 @@
+expression DatabricksHost = "dbc-538235da-c849.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression WarehouseHttpPath = "/sql/1.0/warehouses/d77da749d598f997" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression GoldSchema = "gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text

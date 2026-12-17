@@ -8,7 +8,7 @@ This project simulates those systems in **13 PostgreSQL tables**. It matches cus
 
 ![PostgreSQL to Parquet, Databricks Bronze, Silver and Gold, then Power BI](docs/images/architecture.png)
 
-**This branch runs the full and incremental batch pipeline.** Python takes a full snapshot, then reads changes using each table’s `updated_at` watermark. It uploads Parquet files to a Unity Catalog volume and writes the manifest last. After a successful incremental job, the pipeline checks the batch receipt before advancing the local checkpoint.
+**This branch runs the full and incremental batch pipeline.** Python takes a full snapshot, then reads changes using each table’s `updated_at` watermark. It uploads Parquet files to a Unity Catalog volume and writes the manifest last. The Bronze receipt confirms ingestion only. The local runner writes `_PIPELINE_SUCCESS.json` after Databricks confirms a successful job and all seven tasks (02–08). It verifies the batch ID and run ID before advancing the checkpoint. On failure, rerun the pipeline without the simulator to retry the pending batch.
 
 | Layer | What happens to an invoice |
 | --- | --- |
@@ -89,15 +89,26 @@ read -r -p "Full batch ID: " BATCH_ID
 uv run python -m src.ingestion.upload --batch-id "$BATCH_ID"
 ```
 
-3. In Databricks, run notebook **01**, then **03 → 04 → 05 → 06 → 07 → 08** in order. Use the uploaded ID for the `batch_id` parameter. Once the full load succeeds, initialize the checkpoint **once**.
-4. Create a Databricks job named `otc_incremental_pipeline` with sequential notebook tasks **02 → 03 → 04 → 05 → 06 → 07 → 08**. Pass the job parameter `batch_id` to the notebooks and put the numeric job ID in `DATABRICKS_JOB_ID` in `.env`.
+3. In Databricks, run **01**, then **03 → 04 → 05 → 06 → 07 → 08** in order. Set `batch_id` to the uploaded full batch ID in each notebook. After success, initialize the local checkpoint once in the same terminal.
 
 ```bash
 uv run python -m src.ingestion.checkpoint --initialize "data/landing/full/$BATCH_ID/manifest.json"
+```
+
+4. Set `DATABRICKS_PROJECT_ROOT` in `.env` to the absolute workspace path of your Git folder, for example `/Workspace/Users/you@example.com/otc`. The folder must contain `notebooks/` and `dashboards/`. Sync the branch first. Preview the notebook paths, then create the serverless jobs with a token authorized for Jobs. File uploads also require volume access.
+
+```bash
+uv run python scripts/create_jobs.py --dry-run
+uv run python scripts/create_jobs.py
+```
+
+Copy the printed `DATABRICKS_JOB_ID` into `.env`. The script reuses matching task paths and dependencies. If a job name conflicts with an older deployment, use `--prefix otc_v2`. A prefix separates job names only. For isolated data, use a separate workspace with its own catalog. The script never modifies existing jobs.
+
+```bash
 uv run python -m src.data_generator.simulator
 uv run python -m src.pipelines.incremental_pipeline
 ```
 
 For subsequent runs, repeat only the simulator and incremental pipeline commands. The simulator changes the demo database.
 
-5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Change the Databricks server hostname and SQL warehouse HTTP path to your own, sign in and refresh. Check the executive totals against Finance & Receivables.
+5. On Windows, open the [Power BI project](dashboards/powerbi/order_to_cash_dax.pbip) in Power BI Desktop. Under **Transform data → Edit parameters**, set `DatabricksHost` (hostname only), `WarehouseHttpPath` (starting with `/sql/1.0/warehouses/`) and `GoldSchema` (default `gold`). All 16 queries share these parameters. Sign in to your warehouse and refresh. Check the executive totals against Finance & Receivables.

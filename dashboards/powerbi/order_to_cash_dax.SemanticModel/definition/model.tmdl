@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["dim_customer","dim_date","dim_product","fact_deliveries","fact_invoice_lines","fact_invoices","fact_opportunities","fact_payment_allocations","fact_payments","fact_sales_order_lines","kpi_customer_performance","kpi_executive","kpi_monthly_performance","kpi_order_to_cash","kpi_product_performance","kpi_receivables_aging"]
+annotation PBI_QueryOrder = ["DatabricksHost","WarehouseHttpPath","GoldSchema","dim_customer","dim_date","dim_product","fact_deliveries","fact_invoice_lines","fact_invoices","fact_opportunities","fact_payment_allocations","fact_payments","fact_sales_order_lines","kpi_customer_performance","kpi_executive","kpi_monthly_performance","kpi_order_to_cash","kpi_product_performance","kpi_receivables_aging"]
 
 annotation PBI_ProTooling = ["DevMode"]
 

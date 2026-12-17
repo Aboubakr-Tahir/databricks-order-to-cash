@@ -1,4 +1,5 @@
 import fcntl
+import io
 import json
 import logging
 import os
@@ -70,10 +71,10 @@ def find_pending_batch(checkpoint):
 def read_success_receipt(client, batch_id):
     remote_dir = f"{VOLUME_PATH}/incremental/{batch_id}"
     files = client.files.list_directory_contents(remote_dir)
-    if not any(item.name == "_SUCCESS.json" for item in files):
+    if not any(item.name == "_PIPELINE_SUCCESS.json" for item in files):
         return None
 
-    response = client.files.download(f"{remote_dir}/_SUCCESS.json")
+    response = client.files.download(f"{remote_dir}/_PIPELINE_SUCCESS.json")
     return json.loads(response.contents.read())
 
 
@@ -89,6 +90,21 @@ def run_job(client, batch_id):
     if not run.state or run.state.result_state != RunResultState.SUCCESS:
         state = run.state.result_state if run.state else "unknown"
         raise RuntimeError(f"Databricks job failed: {state}")
+
+    # A successful Bronze task alone must never release the checkpoint.
+    completed = set()
+    for task in run.tasks or []:
+        if task.notebook_task and task.state and task.state.result_state == RunResultState.SUCCESS:
+            name = Path(task.notebook_task.notebook_path).stem
+            completed.add(name.split("_")[0])
+    if not {"02", "03", "04", "05", "06", "07", "08"} <= completed:
+        raise RuntimeError("Expected successful notebook tasks 02 through 08")
+    receipt = {"batch_id": batch_id, "status": "SUCCESS", "run_id": run.run_id}
+    client.files.upload(
+        f"{VOLUME_PATH}/incremental/{batch_id}/_PIPELINE_SUCCESS.json",
+        io.BytesIO(json.dumps(receipt).encode()),
+        overwrite=True,
+    )
 
 
 def process_batch(manifest):
@@ -111,8 +127,9 @@ def process_batch(manifest):
         receipt is None
         or receipt.get("batch_id") != batch_id
         or receipt.get("status") != "SUCCESS"
+        or not receipt.get("run_id")
     ):
-        raise RuntimeError(f"Databricks did not publish a success receipt for {batch_id}")
+        raise RuntimeError(f"Missing or invalid pipeline success receipt for {batch_id}")
 
     advance_checkpoint(manifest)
     print(f"Pipeline completed successfully for batch {batch_id}")
